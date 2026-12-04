@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GP Household Survey App</title>
+  <style>
+    :root { --primary: #1b5e20; --bg: #f4f6f5; --card: #ffffff; --border: #cfd8dc; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #222; padding-bottom: 40px; }
+    header { background: var(--primary); color: #fff; padding: 16px; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    .badge { background: #fff; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: 700; font-size: 0.85rem; }
+    .container { max-width: 640px; margin: 16px auto; padding: 0 12px; }
+    .card { background: var(--card); border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; font-size: 1rem; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 8px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: #fff; }
+    .member-box { background: #f9fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-bottom: 12px; position: relative; }
+    .member-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { display: inline-block; width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-add { background: #e8f5e9; color: var(--primary); border: 1px dashed var(--primary); }
+    .btn-save { background: var(--primary); color: #fff; }
+    .btn-export { background: #0277bd; color: #fff; }
+    .btn-remove { background: #ffebee; color: #c62828; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+    .btn-clear { background: #eeeeee; color: #555; font-size: 0.85rem; padding: 8px; }
+    .status { text-align: center; font-size: 0.9rem; color: #2e7d32; font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>GP Household Survey</h1>
+  <span class="badge" id="savedCount">Saved: 0</span>
+</header>
+
+<div class="container">
+  <form id="surveyForm">
+    <!-- SECTION 1: HOUSEHOLD DETAILS -->
+    <div class="card">
+      <h2>1. Household & Property Details</h2>
+      <div class="row">
+        <div>
+          <label>Ward Number *</label>
+          <select id="ward" required>
+            <option value="">Select Ward</option>
+            <option>Ward 1</option><option>Ward 2</option><option>Ward 3</option>
+            <option>Ward 4</option><option>Ward 5</option><option>Ward 6</option>
+            <option>Ward 7</option><option>Ward 8</option><option>Ward 9</option><option>Ward 10</option>
+          </select>
+        </div>
+        <div>
+          <label>House / Door No. *</label>
+          <input type="text" id="doorNo" placeholder="e.g., 2-45/A" required />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Assessment Number</label>
+          <input type="text" id="assessmentNo" placeholder="e.g., 1045" />
+        </div>
+        <div>
+          <label>Mobile Number</label>
+          <input type="tel" id="mobile" pattern="[0-9]{10}" placeholder="10-digit number" />
+        </div>
+      </div>
+
+      <label>Head of Household Name *</label>
+      <input type="text" id="headName" required />
+
+      <label>Father / Husband Name *</label>
+      <input type="text" id="relationName" required />
+
+      <div class="row">
+        <div>
+          <label>Social Category</label>
+          <select id="category">
+            <option>BC</option><option>SC</option><option>ST</option><option>OC</option><option>Minority</option>
+          </select>
+        </div>
+        <div>
+          <label>Ration Card Type</label>
+          <select id="rationCard">
+            <option>White / Food Security</option><option>Pink</option><option>Antyodaya</option><option>None</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Ration Card Number</label>
+      <input type="text" id="rationCardNo" placeholder="e.g., 360100XXXXXX" />
+    </div>
+
+    <!-- SECTION 2: FAMILY MEMBERS -->
+    <div class="card">
+      <h2>2. Family Members</h2>
+      <div id="membersContainer"></div>
+      <button type="button" class="btn btn-add" onclick="addMember()">+ Add Family Member</button>
+    </div>
+
+    <!-- SECTION 3: AMENITIES -->
+    <div class="card">
+      <h2>3. Housing & Basic Amenities</h2>
+      <div class="row">
+        <div>
+          <label>House Type</label>
+          <select id="houseType">
+            <option>Pucca</option><option>Semi-Pucca</option><option>Kutcha</option>
+          </select>
+        </div>
+        <div>
+          <label>Individual Toilet?</label>
+          <select id="toilet">
+            <option>Yes</option><option>No</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Drinking Water Source</label>
+      <select id="water">
+        <option>Mission Bhagiratha Tap</option><option>Borewell</option><option>Public Tap</option><option>Other</option>
+      </select>
+
+      <label>Active Pensions / Remarks</label>
+      <textarea id="remarks" rows="2" placeholder="e.g., Old Age Pension, Drainage repair needed"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-save">Save Household Record</button>
+    <div class="status" id="statusMsg"></div>
+  </form>
+
+  <!-- DATA EXPORT CARD -->
+  <div class="card" style="margin-top: 20px;">
+    <h2>4. Data Export (Offline Storage)</h2>
+    <p style="font-size: 0.85rem; color: #555; margin-top: 0;">
+      Records are saved on this phone even without internet. Export to CSV anytime to open in Excel or Google Sheets.
+    </p>
+    <button type="button" class="btn btn-export" onclick="exportCSV()">Download Survey Data (CSV)</button>
+    <button type="button" class="btn btn-clear" onclick="clearData()">Clear Saved Phone Data</button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'gp_household_survey_v2';
+  let memberCount = 0;
+
+  function addMember() {
+    memberCount++;
+    const container = document.getElementById('membersContainer');
+    const div = document.createElement('div');
+    div.className = 'member-box';
+    div.id = `member-${memberCount}`;
+    div.innerHTML = `
+      <div class="member-header">
+        <span>Member #${memberCount}</span>
+        ${memberCount > 1 ? `<button type="button" class="btn-remove" onclick="removeMember(${memberCount})">Remove</button>` : ''}
+      </div>
+      <label>Full Name *</label>
+      <input type="text" class="m-name" required />
+      <div class="row">
+        <div>
+          <label>Age *</label>
+          <input type="number" class="m-age" min="0" max="120" required />
+        </div>
+        <div>
+          <label>Gender *</label>
+          <select class="m-gender">
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <label>Occupation *</label>
+      <select class="m-occupation">
+        <option>Agriculture / Farmer</option>
+        <option>Daily Wage / MGNREGA Labour</option>
+        <option>Student</option>
+        <option>Homemaker</option>
+        <option>Private Sector</option>
+        <option>Government Employee</option>
+        <option>Self-Employed / Business</option>
+        <option>Unemployed</option>
+        <option>Retired / Elderly</option>
+      </select>
+    `;
+    container.appendChild(div);
+  }
+
+  function removeMember(id) {
+    document.getElementById(`member-${id}`).remove();
+  }
+
+  function getSavedRecords() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  }
+
+  function updateBadge() {
+    document.getElementById('savedCount').textContent = `Saved: ${getSavedRecords().length}`;
+  }
+
+  document.getElementById('surveyForm').addEventListener('submit
